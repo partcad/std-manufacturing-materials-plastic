@@ -6,7 +6,7 @@ name: //pub/std/manufacturing/material/plastic
 # what a grade is made of when it is named (see "Parameters" below), with the
 # functions PartCAD's expressions have since partcad/partcad's
 # parametric-materials change - interpolate() first among them - and several
-# are 'type: enrich' of another. 0.10.21 is the first release with that change.
+# are 'type: enrich' of another. 0.10.23 is the first release with that change.
 # An older PartCAD cannot evaluate those functions and does not know 'enrich':
 # it would leave every computed number as the text of an expression it could
 # not evaluate, and read nylon, hdpe, pa66-gf30 and the other enriches as
@@ -16,7 +16,7 @@ name: //pub/std/manufacturing/material/plastic
 # Every density is in kg/m^3, the unit PartCAD has read a density in since
 # partcad/partcad#755 (0.8.174); an older one read it in g/mm^3, a million
 # times smaller, and that is long behind this floor.
-partcad: ">=0.10.21"
+partcad: ">=0.10.23"
 
 desc: Standard polymers - thermoplastics, composites and elastomers - as PartCAD materials.
 
