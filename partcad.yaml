@@ -48,9 +48,11 @@ desc: Standard polymers - thermoplastics, composites and elastomers - as PartCAD
 # * Computed values. A number that depends on a parameter is an expression
 #   ('%...%') that interpolate()s between grades whose datasheets state it: at
 #   a grade's own parameter values it is that grade's number to the digit, and
-#   in between it is interpolated. The comment beside it names the grades it
-#   passes through and says what the rest is - interpolated, estimated from a
-#   named relation, or a guess. A number that holds for every value of the
+#   in between it is interpolated. An effect carried over from other grades -
+#   what one grade adds, applied to another's base, or two effects combined -
+#   is an estimate, at the grade it was taken from as well. The comment beside
+#   it names the grades it passes through and says what the rest is -
+#   interpolated, estimated from a named relation, or a guess. A number that holds for every value of the
 #   parameters is a plain number, and its comment says which grades it is
 #   sourced for and at which it is only held. A grade that breaks before it
 #   yields - most glass- and carbon-filled ones, and SAN - states its tensile
@@ -270,8 +272,12 @@ materials:
     # between. Named without values it is Novodur HH-112.
     parameters:
       hdt: {type: float, default: 102, min: 92, max: 102, desc: "heat deflection temperature, C: ISO 75-2/A (1.8 MPa), annealed 4 h at 80 C"}
-    with:
+    with: # the rest of the composition pinned to the grades above, so that an override of abs's own defaults does not reach it
       alpha_methylstyrene: "%round(interpolate(hdt, [92, 102], [0, 0.4]), 3)%"
+      acrylonitrile: 0.2
+      butadiene: 0.18
+      glass: 0
+      flame_retardant: 0
     tags:
       - heat-resistant
       - stiff
@@ -291,8 +297,12 @@ materials:
     # Named without values it is Terluran HI-10.
     parameters:
       izod: {type: float, default: 36, min: 22, max: 36, desc: "notched Izod impact strength at 23 C, kJ/m^2: ISO 180/1A"}
-    with:
+    with: # the rest of the composition pinned to the grades above, so that an override of abs's own defaults does not reach it
       butadiene: "%round(interpolate(izod, [22, 36], [0.18, 0.23]), 3)%"
+      acrylonitrile: 0.2
+      alpha_methylstyrene: 0
+      glass: 0
+      flame_retardant: 0
     tags:
       - impact-resistant
       - tough
@@ -370,7 +380,9 @@ materials:
     thermalConductivity: "%round(interpolate(glass, [0, 0.1, 0.2, 0.3], [0.2, 0.21, 0.22, 0.22]), 3)%" # W/(m*K): the four grades above (ISO 8302), interpolated in between
     tags:
       - impact-resistant
-      - transparent
+      # LEXAN 141R is clear; the glass-filled grades above come natural and
+      # opaque only.
+      - "%'transparent' if glass == 0 else 'glass-filled'%"
       - heat-resistant
       - automotive
   pmma:
@@ -602,15 +614,17 @@ materials:
       + interpolate(carbon, [0, 0.2, 0.3], [0, 90, 140]))%
     # Pa, dry: through the glass, Zytel 101L and the five Ultramid grades,
     # interpolated in between; plus what RC004SXS (20 %) and A3 ICF 30 (30 %)
-    # add to Zytel 101L for carbon. Conditioned: times the conditioned-to-dry
-    # ratio of the same grades - for glass the Ultramid grades', for carbon
-    # A3 ICF 30's against unfilled, interpolated from none, the two multiplied
-    # for a compound with both (an estimate).
+    # add to Zytel 101L for carbon. Conditioned: each part times its own
+    # grades' conditioned-to-dry ratio - the glass part the Ultramid grades',
+    # the carbon part what A3 ICF 30 keeps of what its carbon adds to Zytel
+    # 101L ((15000 - 1400) / (24000 - 3100)) - and the two added. Exact at
+    # every grade named; for 20 % carbon, and for a compound with both, an
+    # estimate, which conditioning never makes stiffer.
     youngsModulus: >-
-      %round((interpolate(glass, [0, 0.15, 0.25, 0.3, 0.35, 0.5], [3.1e9, 6.0e9, 8.6e9, 1.0e10, 1.15e10, 1.68e10])
-      + interpolate(carbon, [0, 0.2, 0.3], [0, 1.36e10, 2.09e10]))
-      * (interpolate(glass, [0, 0.15, 0.25, 0.3, 0.35, 0.5], [1400 / 3100, 4500 / 6000, 6500 / 8600, 7200 / 10000, 8500 / 11500, 12500 / 16800])
-      * interpolate(carbon, [0, 0.3], [1, (15000 / 24000) / (1400 / 3100)]) if conditioned else 1), -6)%
+      %round(interpolate(glass, [0, 0.15, 0.25, 0.3, 0.35, 0.5], [3.1e9, 6.0e9, 8.6e9, 1.0e10, 1.15e10, 1.68e10])
+      * (interpolate(glass, [0, 0.15, 0.25, 0.3, 0.35, 0.5], [1400 / 3100, 4500 / 6000, 6500 / 8600, 7200 / 10000, 8500 / 11500, 12500 / 16800]) if conditioned else 1)
+      + interpolate(carbon, [0, 0.2, 0.3], [0, 1.36e10, 2.09e10])
+      * ((15000 - 1400) / (24000 - 3100) if conditioned else 1), -6)%
     # Zytel 101L's 0.37 dry and 0.43 conditioned, falling to Zytel 70G33HS1L's
     # 0.34 (both) at 33 % fibre, interpolated in between; carbon fibre is
     # counted with the glass, for want of a value for it (an estimate).
@@ -619,13 +633,14 @@ materials:
     # and A3 ICF 30's stress at break (a filled grade breaks without
     # yielding), interpolated and added as for the modulus - the two carbon
     # grades, from two makers, come out level: 242 MPa at 20 % and 240 at
-    # 30 %. Conditioned: times the same grades' conditioned-to-dry ratio, as
-    # for the modulus.
+    # 30 %. Conditioned: each part times its own grades' ratio and the two
+    # added, as for the modulus - the carbon part by what A3 ICF 30 keeps of
+    # what its carbon adds ((170 - 55) / (240 - 82)).
     yieldStrength: >-
-      %round((interpolate(glass, [0, 0.15, 0.25, 0.3, 0.35, 0.5], [8.2e7, 1.3e8, 1.75e8, 1.9e8, 2.1e8, 2.4e8])
-      + interpolate(carbon, [0, 0.2, 0.3], [0, 1.6e8, 1.58e8]))
-      * (interpolate(glass, [0, 0.15, 0.25, 0.3, 0.35, 0.5], [55 / 82, 85 / 130, 120 / 175, 130 / 190, 150 / 210, 180 / 240])
-      * interpolate(carbon, [0, 0.3], [1, (170 / 240) / (55 / 82)]) if conditioned else 1), -5)%
+      %round(interpolate(glass, [0, 0.15, 0.25, 0.3, 0.35, 0.5], [8.2e7, 1.3e8, 1.75e8, 1.9e8, 2.1e8, 2.4e8])
+      * (interpolate(glass, [0, 0.15, 0.25, 0.3, 0.35, 0.5], [55 / 82, 85 / 130, 120 / 175, 130 / 190, 150 / 210, 180 / 240]) if conditioned else 1)
+      + interpolate(carbon, [0, 0.2, 0.3], [0, 1.6e8, 1.58e8])
+      * ((170 - 55) / (240 - 82) if conditioned else 1), -5)%
     # W/(m*K): Zytel 101L's 0.24 (ISO 22007-2), times what glass does to
     # Ultramid's own 0.33 (DIN 52612-1) at each of its grades, interpolated in
     # between, and times A3 ICF 30's 0.42 over Ultramid A3K's 0.33 for 30 %
@@ -643,7 +658,11 @@ materials:
       - automotive
   nylon:
     type: enrich
-    source: ":pa66" # named without values: Zytel 101L, dry, the grade this entry's numbers have always been (see pa66)
+    source: ":pa66"
+    with: # Zytel 101L, dry, the grade this entry's numbers have always been (see pa66): pinned, so that an override of pa66's own defaults does not reach it
+      glass: 0
+      carbon: 0
+      conditioned: false
     formal: Nylon
     full: Nylon
     desc: |
@@ -739,8 +758,10 @@ materials:
   pa66-gf30:
     type: enrich
     source: ":pa66"
-    with:
-      glass: 0.3 # BASF Ultramid A3EG6, the grade this entry's numbers are, dry (see pa66)
+    with: # BASF Ultramid A3EG6, the grade this entry's numbers are, dry (see pa66): pinned, so that an override of pa66's own defaults does not reach it
+      glass: 0.3
+      carbon: 0
+      conditioned: false
     formal: PA66-GF30
     full: Polyamide 66 with 30% glass fibre
     desc: |
