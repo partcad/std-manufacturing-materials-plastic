@@ -71,6 +71,22 @@ desc: Standard polymers - thermoplastics, composites and elastomers - as PartCAD
 #   these materials claim none - except a carbon-filled one, which is black
 #   through and claims 'carbon-black' for as long as it is filled.
 #
+# * Light. 'ior' is the refractive index n_D - at the sodium D line, 589 nm,
+#   near room temperature - as ISO 489 and ASTM D542 measure it, and
+#   'transmission' is the share of light that passes straight through, from 0
+#   to 1: the total luminous transmittance of ISO 13468-1 and ASTM D1003 as a
+#   fraction (89 % is 0.89), with the thickness it was measured at beside it.
+#   An index is the resin's own - a pigment or a filler is not counted in it -
+#   so it is stated for an opaque polymer as well, and held for its filled
+#   grades. A transmission is stated only for a material that comes clear,
+#   unpigmented, as it is made, and is 0 for a grade of it that does not;
+#   absent, the material is opaque. A part in a colour of its own is drawn in
+#   that colour - opaque, unless the colour states a transmission of its own -
+#   while a part that states no colour is drawn as its material comes. PartCAD
+#   reads both keys from the release that adds 'ior' and 'transmission', to draw
+#   a part in the IDE's 3D view, a shaded 'pc render' and a glTF export; an
+#   older PartCAD ignores them, so they do not move the floor above.
+#
 # What an analysis of a part made of one of these is solved with -- the
 # 'youngsModulus' (Pa), 'poissonsRatio', 'yieldStrength' (Pa) and
 # 'thermalConductivity' (W/(m*K)) beside each density -- is stated only where it
@@ -120,6 +136,14 @@ materials:
     youngsModulus: 3.6e+9 # Pa, NatureWorks Ingeo 4043D; ASTM D882, 23 C (as on the NatureWorks TDS; resin data, not a printed part). NatureWorks, Ingeo Biopolymer 4043D Technical Data Sheet (3D printing monofilament grade), https://cdn.shopify.com/s/files/1/1223/5992/files/PLA_4043D_TDS.pdf
     yieldStrength: 6.0e+7 # Pa, NatureWorks Ingeo 4043D; ASTM D882 tensile yield strength, 23 C. NatureWorks, Ingeo Biopolymer 4043D Technical Data Sheet (3D printing monofilament grade), https://cdn.shopify.com/s/files/1/1223/5992/files/PLA_4043D_TDS.pdf
     thermalConductivity: 0.13 # W/(m*K), generic PLA filament (SD3D); ASTM C518, room temperature. SD3D, PLA Technical Data Sheet (printed filament), hosted at https://3dp.seas.harvard.edu/files/2023/01/PLAMDS.pdf
+    # PLA, homopolymers and copolymers of every L:D ratio measured, which did
+    # not differ: ellipsometry, n = 1.445 + 4892 nm^2 / lambda^2 (Cauchy, fitted
+    # from 300 to 1300 nm), at 589 nm. M. H. Hutchinson, J. R. Dorgan, D. M.
+    # Knauss and S. B. Hait, 'Optical Properties of Polylactides', Journal of
+    # Polymers and the Environment 14(2), 119-124 (2006), doi:10.1007/s10924-006-0001-z,
+    # abstract at https://agris.fao.org/search/en/records/65dfb5d14c5aef494fe47af2
+    # -- the Ingeo 4043D datasheet states none.
+    ior: 1.459
     tags:
       - low-cost
       - impact-resistant
@@ -339,6 +363,8 @@ materials:
     youngsModulus: 2.1e+9 # Pa, Eastman Eastar 6763 copolyester (PETG); ISO 527 (ASTM D638 gives the same), injection-moulded, 23 C. Eastman, Eastar Copolyester 6763 Technical Data Sheet, https://plasticker.de/docs/recybase/43561_1720088124.pdf
     yieldStrength: 5.0e+7 # Pa, Eastman Eastar 6763 copolyester (PETG); ISO 527 tensile stress at yield, 23 C. Eastman, Eastar Copolyester 6763 Technical Data Sheet, https://plasticker.de/docs/recybase/43561_1720088124.pdf
     thermalConductivity: 0.21 # W/(m*K), Eastman Eastar 6763 copolyester (PETG); ASTM C177. Eastman, Eastar Copolyester 6763 Technical Data Sheet, https://plasticker.de/docs/recybase/43561_1720088124.pdf
+    ior: 1.57 # PETG, Plaskolite VIVAK PETG sheet; ASTM D542. Plaskolite, VIVAK PETG Sheet, typical metric ISO properties (PDS323), https://plaskolite.com/docs/default-source/pds/pds323_viv_metric.pdf -- the Eastar 6763 datasheets state none
+    transmission: 0.91 # Eastman Eastar 6763 copolyester (PETG), clear; total transmittance, ASTM D1003 (modified), 250 um film. Eastman, Eastar Copolyester 6763 Technical Data Sheet, https://plasticker.de/docs/recybase/43561_1720088124.pdf
     tags:
       - impact-resistant
       - chemical-resistant
@@ -378,6 +404,13 @@ materials:
     poissonsRatio: 0.37 # Polycarbonate (handbook); 23 C. Machinery's Handbook, 31st ed. (Industrial Press, 2020), 'Stress and Strain in Plastics', Table 1 'Poisson's Ratio at 23 C for Resins and Compounds', p. 566; viewed at https://online.flippingbook.com/view/954192180/629/ -- held for the glass-filled grades, a guess
     yieldStrength: "%round(interpolate(glass, [0, 0.1, 0.2, 0.3], [6.3e7, 6.0e7, 9.0e7, 1.0e8]), -5)%" # Pa: 141R's and 500R's tensile stress at yield; 3412R and 3413R break without yielding, and theirs is the stress at break; interpolated in between
     thermalConductivity: "%round(interpolate(glass, [0, 0.1, 0.2, 0.3], [0.2, 0.21, 0.22, 0.22]), 3)%" # W/(m*K): the four grades above (ISO 8302), interpolated in between
+    ior: 1.586 # LEXAN 141R; ISO 489. SABIC, LEXAN Resin 141R (Europe) datasheet, revision 20170913, https://plasticker.de/docs/recybase/39248_1756367725.pdf -- the resin's own: held for the glass-filled grades, whose datasheets state none
+    # LEXAN 141R, clear: 88 - 90 % (the middle of it), ASTM D1003, 2.54 mm.
+    # SABIC, LEXAN Resin 141R (Europe) datasheet, revision 20170913,
+    # https://plasticker.de/docs/recybase/39248_1756367725.pdf
+    # The glass-filled grades come natural and opaque only (see 'tags'), and let
+    # none through.
+    transmission: "%0.89 if glass == 0 else 0%"
     tags:
       - impact-resistant
       # LEXAN 141R is clear; the glass-filled grades above come natural and
@@ -398,6 +431,14 @@ materials:
     youngsModulus: 3.3e+9 # Pa, Roehm PLEXIGLAS GS (cast acrylic sheet); ISO 527-2/1B/1, 23 C. Roehm, PLEXIGLAS GS/XT Technical Information, Ref. No. 211-1 (04/25), https://www.voskunststoffen.nl/files/166151/datasheet%20plexiglas%20XT%20GS.pdf
     poissonsRatio: 0.37 # Roehm PLEXIGLAS GS (cast acrylic sheet); ISO 527-1. Roehm, PLEXIGLAS GS/XT Technical Information, Ref. No. 211-1 (04/25), https://www.voskunststoffen.nl/files/166151/datasheet%20plexiglas%20XT%20GS.pdf
     thermalConductivity: 0.19 # W/(m*K), Roehm PLEXIGLAS GS (cast acrylic sheet); DIN 52612. Roehm, PLEXIGLAS GS/XT Technical Information, Ref. No. 211-1 (04/25), https://www.voskunststoffen.nl/files/166151/datasheet%20plexiglas%20XT%20GS.pdf
+    ior: 1.491 # Roehm PLEXIGLAS GS (cast acrylic sheet); ISO 489, n_D at 20 C. Roehm, PLEXIGLAS GS/XT Technical Information, Ref. No. 211-1 (04/25), https://www.voskunststoffen.nl/files/166151/datasheet%20plexiglas%20XT%20GS.pdf
+    # Roehm PLEXIGLAS GS 0F00, colourless: transmittance tau_D65 (the luminous
+    # transmittance, under illuminant D65), about 92 %, DIN 5036-3. The datasheet
+    # states no thickness; it gives the loss as reflection, 4 % at each surface,
+    # with less than 0.05 % absorbed in the visible. Roehm, PLEXIGLAS GS/XT
+    # Technical Information, Ref. No. 211-1 (04/25),
+    # https://www.voskunststoffen.nl/files/166151/datasheet%20plexiglas%20XT%20GS.pdf
+    transmission: 0.92
     tags:
       - transparent
       - uv-resistant
@@ -462,6 +503,7 @@ materials:
     # Held for the mineral- and glass-filled grades, whose datasheets state
     # none: a guess.
     thermalConductivity: 0.2
+    ior: 1.49 # polypropylene, Goodfellow's PP film (the catalogue names no method). Goodfellow, Polypropylene Film/Sheet, https://www.goodfellow.com/usa/pp-film-group -- the resin's own: held for every grade, which for the impact copolymer is an estimate
     tags:
       - low-cost
       - chemical-resistant
@@ -500,6 +542,13 @@ materials:
     youngsModulus: "%round(interpolate(density, [919, 950, 960], [2.0e8, 1.0e9, 1.45e9]), -6)%" # Pa: Lupolen 1800 H, Polystone G and Hostalen GC 7260, interpolated in between
     yieldStrength: "%round(interpolate(density, [919, 950, 960], [9.0e6, 2.5e7, 3.0e7]), -5)%" # Pa: Lupolen 1800 H, Polystone G and Hostalen GC 7260, interpolated in between
     thermalConductivity: "%round(interpolate(density, [920, 950], [0.35, 0.4]), 3)%" # W/(m*K): Polystone E and Polystone G, interpolated in between; held at Polystone G's above 950, where no grade here states one - a guess
+    # Goodfellow's LDPE film, 1.51 at 0.92 g/cm^3, and HDPE film, 1.54 at
+    # 0.95 g/cm^3 (the catalogue names no method), interpolated in between in
+    # the density - the crystallinity, which sets both - an estimate; held at
+    # LDPE's below 920 and at HDPE's above 950. Goodfellow, LDPE Film/Sheet,
+    # https://www.goodfellow.com/usa/ldpe-film-group, and HDPE Film/Sheet,
+    # https://www.goodfellow.com/usa/hdpe-film-group
+    ior: "%round(interpolate(density, [920, 950], [1.51, 1.54]), 3)%"
     tags:
       - low-cost
       - chemical-resistant
@@ -553,6 +602,7 @@ materials:
     poissonsRatio: 0.38 # PVC, rigid (textbook); room temperature. Callister, Materials Science and Engineering: An Introduction, 7th ed. (Wiley, 2007), as tabulated with citation at https://amesweb.info/Materials/Poissons_Ratio_of_Polymers.aspx
     yieldStrength: 4.5e+7 # Pa, Roechling Trovidur PVC-U white (rigid sheet); DIN EN ISO 527 yield stress, 23 C. Roechling, Trovidur PVC-U white technical data sheet [591337], https://www.roechling.com/fileadmin/assets/Technical%20Data%20Sheet%20Trovidur%C2%AE%20PVC-U%20white%20591337%20FR.pdf
     thermalConductivity: 0.2 # W/(m*K), Roechling Trovidur PVC-U white (rigid sheet); DIN 52612-1. Roechling, Trovidur PVC-U white technical data sheet [591337], https://www.roechling.com/fileadmin/assets/Technical%20Data%20Sheet%20Trovidur%C2%AE%20PVC-U%20white%20591337%20FR.pdf
+    ior: 1.54 # unplasticized PVC, Goodfellow's PVC-U film (the catalogue names no method). Goodfellow, Unplasticized PVC Film/Sheet, https://www.goodfellow.com/usa/pvc-unplasticised-film-group -- the resin's own: the Trovidur datasheet states none
     tags:
       - low-cost
       - flame-retardant
@@ -650,6 +700,7 @@ materials:
     thermalConductivity: >-
       %round(0.24 * interpolate(glass, [0, 0.15, 0.25, 0.3, 0.35, 0.5], [1, 1, 0.34 / 0.33, 0.35 / 0.33, 0.35 / 0.33, 0.37 / 0.33])
       * interpolate(carbon, [0, 0.3], [1, 0.42 / 0.33]), 3)%
+    ior: 1.53 # polyamide 66, Goodfellow's nylon 66 film (the catalogue names no method). Goodfellow, Nylon 66 Film/Sheet, https://www.goodfellow.com/usa/nylon-66-film-group -- the resin's own: held for every grade, filled or not, and whether dry or conditioned, which for a conditioned one is a guess
     color: "%':carbon-black' if carbon > 0 else ''%" # carbon fibre makes it black through; claims nothing unfilled or with glass alone
     tags:
       - durable
@@ -717,6 +768,7 @@ materials:
       [4.0e7, 7.0e7, 1.05e8, 1.15e8, 1.3e8, 1.35e8, 1.6e8] if conditioned
       else [8.5e7, 1.3e8, 1.6e8, 1.85e8, 1.95e8, 2.05e8, 2.35e8]), -5)%
     thermalConductivity: "%round(interpolate(glass, [0, 0.15, 0.25, 0.3, 0.35, 0.4, 0.5], [0.33, 0.34, 0.35, 0.36, 0.36, 0.36, 0.38]), 3)%" # W/(m*K): the seven grades above, interpolated in between; held whether dry or conditioned, a guess
+    ior: 1.53 # polyamide 6, Goodfellow's nylon 6 film (the catalogue names no method). Goodfellow, Nylon 6 Film/Sheet, https://www.goodfellow.com/usa/nylon-6-film-group -- the resin's own: held for every grade, filled or not, and whether dry or conditioned, which for a conditioned one is a guess
     tags:
       - durable
       - abrasion-resistant
@@ -790,6 +842,7 @@ materials:
     url: https://en.wikipedia.org/wiki/Carbon-fiber-reinforced_polymer
     density: 1170 # kg/m^3, Polymaker Fiberon PA6-CF20; ISO 1183, 23 C. Polymaker, Fiberon PA6-CF20 Technical Data Sheet V1.1, https://fiberon.polymaker.com/wp-content/uploads/TDS_FIBERON-PA6-CF20_V1.1_EN.pdf
     youngsModulus: 8.64e+9 # Pa, Polymaker Fiberon PA6-CF20 (printed); ISO 527, printed X-Y direction, dry, 100% infill. Polymaker, Fiberon PA6-CF20 Technical Data Sheet V1.1, https://fiberon.polymaker.com/wp-content/uploads/TDS_FIBERON-PA6-CF20_V1.1_EN.pdf
+    ior: 1.53 # polyamide 6, Goodfellow's nylon 6 film (the catalogue names no method). Goodfellow, Nylon 6 Film/Sheet, https://www.goodfellow.com/usa/nylon-6-film-group -- the resin's own: held for the carbon-filled filament, whose Fiberon PA6-CF20 datasheet states none
     color: :carbon-black # its carbon fibre makes it black through
     tags:
       - carbon-filled
@@ -824,6 +877,7 @@ materials:
     poissonsRatio: 0.35 # Acetal (handbook); 23 C. Machinery's Handbook, 31st ed. (Industrial Press, 2020), 'Stress and Strain in Plastics', Table 1 'Poisson's Ratio at 23 C for Resins and Compounds', p. 566; viewed at https://online.flippingbook.com/view/954192180/629/
     yieldStrength: "%6.4e7 if copolymer else 7.2e7%" # Pa, ISO 527 tensile stress at yield, 23 C: the two grades above
     thermalConductivity: 0.36 # W/(m*K), Quadrant EPP Delrin acetal (stock shape); ASTM F433. Quadrant Engineering Plastic Products, Quadrant EPP Delrin Acetal datasheet (UL Prospector copy), https://sushengpolymer.com/media/pdf/mstbvC_Quadrant-EPP-Delrin-Acetal.pdf -- held for the copolymer, whose datasheet states none: a guess
+    ior: 1.48 # acetal copolymer, Celanese Hostaform: 'The refractive index n for light in the visible wave-length range is 1.48' (no method named). Celanese, Hostaform POM product manual, section 3.4 'Optical properties', https://s3.amazonaws.com/static.entecpolymers.com/v3/uploads/pdfs/POM-Hostaform-Product-Manual.pdf -- held for the homopolymer, whose Delrin 100 datasheet states none: a guess
     mu: 0.2 # dry against polished steel
     tags:
       - low-friction
@@ -945,6 +999,7 @@ materials:
     poissonsRatio: 0.36 # SABIC Ultem 1000; ASTM E132. SABIC, ULTEM Resin 1000 (Americas) technical data sheet, https://Protolabs.com/media/1020056/ultem-resin_1000_americas_technical_data_sheet.pdf -- held for the glass-filled grades, a guess
     yieldStrength: "%round(interpolate(glass, [0, 0.3], [1.1e8, 1.68e8]), -5)%" # Pa, ASTM D638 tensile stress at yield, 23 C: ULTEM 1000 and 2300
     thermalConductivity: 0.22 # W/(m*K), SABIC Ultem 1000; ASTM C177. SABIC, ULTEM Resin 1000 (Americas) technical data sheet, https://Protolabs.com/media/1020056/ultem-resin_1000_americas_technical_data_sheet.pdf -- held for the glass-filled grades, whose data sheet states none: a guess
+    ior: 1.662 # PEI, SABIC ULTEM 1010UCL, an unfilled ULTEM of ULTEM 1000's density, 1.27 g/cm^3; ISO 489, 589 nm. SABIC, 'ULTEM and EXTEM resins in photonics applications' (2022), table 'Typical optical properties', https://group.nagase.com/th/plastics/wp-content/uploads/2022/08/ULTEM%20and%20EXTEM%20resin%20in%20Photonics%20Applications%20(1).pdf -- the resin's own: the ULTEM 1000 and 2300 datasheets state none, and it is held for the glass-filled grades
     tags:
       - high-temperature
       - flame-retardant
