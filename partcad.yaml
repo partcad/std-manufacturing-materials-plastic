@@ -87,6 +87,20 @@ desc: Standard polymers - thermoplastics, composites and elastomers - as PartCAD
 #   a part in the IDE's 3D view, a shaded 'pc render' and a glTF export; an
 #   older PartCAD ignores them, so they do not move the floor above.
 #
+# * Printing. 'fff' is what a material holds up on a filament printer, which is
+#   what PartCAD's 'printability' check judges a printed part made of it by:
+#   'maxOverhangAngle', the steepest overhang it prints with nothing under it,
+#   in degrees from vertical, and 'maxBridge', the longest span it bridges
+#   without sagging, in mm. Both are as much the printer's cooling as the
+#   substance, and no maker states them on a datasheet, so they come from
+#   printing guides, for a desktop printer with its part-cooling fan on; where
+#   a guide gives a range, the low end is stated. A material whose figures no
+#   guide gives states none, and a printed part made of it is not judged until
+#   it, or the part ('qual: topology: printability:'), states them -- PartCAD
+#   assumes neither. PartCAD reads 'fff' from the release that adds the print
+#   checks; an older PartCAD ignores it (its 'pc lint' reports it as a key it
+#   does not know), so it does not move the floor above.
+#
 # What an analysis of a part made of one of these is solved with -- the
 # 'youngsModulus' (Pa), 'poissonsRatio', 'yieldStrength' (Pa) and
 # 'thermalConductivity' (W/(m*K)) beside each density -- is stated only where it
@@ -144,6 +158,9 @@ materials:
     # abstract at https://agris.fao.org/search/en/records/65dfb5d14c5aef494fe47af2
     # -- the Ingeo 4043D datasheet states none.
     ior: 1.459
+    fff:
+      maxOverhangAngle: 55 # degrees from vertical: PLA, 55-60 in the table of FDM materials, the low end; the page measures an overhang from vertical. 3D Mag (r3-D2), 'Understanding 3D Printing Overhangs: Support, Angles, and Material Effects' (updated 2026-07-29), https://www.3dmag.com/3d-wikipedia/3d-printing-overhang-support-angles-materials/
+      maxBridge: 25 # mm: PLA, the 'Max Bridge Distance (Recommended)'. Creality, 'What Is 3D Bridge Printing and How to Improve It' (2026-02-03), https://www.creality.com/blog/3d-printing-bridging
     tags:
       - low-cost
       - impact-resistant
@@ -275,6 +292,11 @@ materials:
       * interpolate(glass, [0, 0.17, 0.3], [1, 60 / 44, 97 / 44])
       * interpolate(flame_retardant, [0, 0.22], [1, 39 / 54]), -5)%
     thermalConductivity: 0.17 # W/(m*K): SAN, GP-35, HI-10 and HH-112 all state 0.17 (sources above), whatever their rubber; held at it for the glass and flame-retardant compounds, whose datasheets state none - a guess, and a low one for glass
+    # Printed ABS, at every composition: the guides state one figure for ABS
+    # filament, and abs-high-heat and abs-high-impact take it with the rest.
+    fff:
+      maxOverhangAngle: 40 # degrees from vertical: ABS, 40-45 in the table of FDM materials, the low end; the page measures an overhang from vertical. 3D Mag (r3-D2), 'Understanding 3D Printing Overhangs: Support, Angles, and Material Effects' (updated 2026-07-29), https://www.3dmag.com/3d-wikipedia/3d-printing-overhang-support-angles-materials/
+      maxBridge: 20 # mm: ABS, the 'Max Bridge Distance (Recommended)'. Creality, 'What Is 3D Bridge Printing and How to Improve It' (2026-02-03), https://www.creality.com/blog/3d-printing-bridging
     tags:
       - heat-resistant
       - impact-resistant
@@ -365,6 +387,9 @@ materials:
     thermalConductivity: 0.21 # W/(m*K), Eastman Eastar 6763 copolyester (PETG); ASTM C177. Eastman, Eastar Copolyester 6763 Technical Data Sheet, https://plasticker.de/docs/recybase/43561_1720088124.pdf
     ior: 1.57 # PETG, Plaskolite VIVAK PETG sheet; ASTM D542. Plaskolite, VIVAK PETG Sheet, typical metric ISO properties (PDS323), https://plaskolite.com/docs/default-source/pds/pds323_viv_metric.pdf -- the Eastar 6763 datasheets state none
     transmission: 0.91 # Eastman Eastar 6763 copolyester (PETG), clear; total transmittance, ASTM D1003 (modified), 250 um film. Eastman, Eastar Copolyester 6763 Technical Data Sheet, https://plasticker.de/docs/recybase/43561_1720088124.pdf
+    fff:
+      maxOverhangAngle: 45 # degrees from vertical: PETG, 45-50 in the table of FDM materials, the low end; the page measures an overhang from vertical. 3D Mag (r3-D2), 'Understanding 3D Printing Overhangs: Support, Angles, and Material Effects' (updated 2026-07-29), https://www.3dmag.com/3d-wikipedia/3d-printing-overhang-support-angles-materials/
+      maxBridge: 15 # mm: PETG, the 'Max Bridge Distance (Recommended)'. Creality, 'What Is 3D Bridge Printing and How to Improve It' (2026-02-03), https://www.creality.com/blog/3d-printing-bridging
     tags:
       - impact-resistant
       - chemical-resistant
