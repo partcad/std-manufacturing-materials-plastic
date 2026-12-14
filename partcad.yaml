@@ -95,9 +95,9 @@ desc: Standard polymers - thermoplastics, composites and elastomers - as PartCAD
 #   substance, and no maker states them on a datasheet, so they come from
 #   printing guides, for a desktop printer with its part-cooling fan on; where
 #   a guide gives a range, the low end is stated. A material whose figures no
-#   guide gives states none, and a printed part made of it is not judged until
-#   it, or the part ('qual: topology: printability:'), states them -- PartCAD
-#   assumes neither. PartCAD reads 'fff' from the release that adds the print
+#   guide gives states none, and a printed part made of it fails the check,
+#   naming them, until the material or the part ('qual: topology:
+#   printability:') states them -- PartCAD assumes neither. PartCAD reads 'fff' from the release that adds the print
 #   checks; an older PartCAD ignores it (its 'pc lint' reports it as a key it
 #   does not know), so it does not move the floor above.
 #
